@@ -2,14 +2,7 @@
 #include <Arduino.h>
 #include "../functional/pure_functions.h"
 
-enum TelemetryEventType {
-  EVT_STATE = 0,
-  EVT_SOIL_SAMPLE = 1,
-  EVT_CROP_HARVESTED = 2
-};
-
 struct TelemetryFrame {
-  TelemetryEventType eventType;
   float x_cm;
   float y_cm;
   float theta_deg;
@@ -25,14 +18,12 @@ struct TelemetryFrame {
 class CloudClient {
 public:
   void begin();
-  void enqueue(TelemetryEventType evtType,
-               const Pose2D& pose,
+  void enqueue(const Pose2D& pose,
                const char* motion,
                const char* laserMode,
                const int* servos,
                int moistRaw,
-               int moistPct,
-               bool forceImportant = false);
+               int moistPct);
 
   bool isConnected() const { return connectedOk_; }
   bool consumeResetPoseFlag();

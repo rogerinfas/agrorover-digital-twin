@@ -3,10 +3,10 @@
 namespace Config {
 
 // --- Red hibrida Wi-Fi (AP local + Hotspot hacia Cloudflare Edge) ---
-constexpr const char* AP_SSID  = "ESP32_Carrito";
-constexpr const char* AP_PASS  = "12345678";
-constexpr const char* STA_SSID = "Roger";
-constexpr const char* STA_PASS = "hola123a";
+constexpr const char* AP_SSID   = "ESP32_Carrito";
+constexpr const char* AP_PASS   = "12345678";
+constexpr const char* STA_SSID  = "Roger";
+constexpr const char* STA_PASS  = "hola123a";
 constexpr const char* CLOUD_URL = "https://agrorover.webcoresys.com/api/telemetry";
 
 // --- Puente H L298N (Traccion 4WD) ---
@@ -29,10 +29,6 @@ constexpr int SERVO_STEP_DEG[NUM_SERVOS]          = {  1,  2,  2,  2,  2 };
 constexpr unsigned long SERVO_STEP_MS[NUM_SERVOS] = { 15, 12, 12, 12, 12 };
 constexpr int SERVO_FREQ = 50;
 constexpr int SERVO_RES  = 16;
-
-// --- Angulos de macro para brazo de sonda (Servo 5 - D13) ---
-constexpr int PROBE_DOWN_ANGLE = 25;
-constexpr int PROBE_SAFE_ANGLE = 105;
 
 // --- Sensor de humedad YL-69 (3.3V, entrada ADC1 VP / GPIO36) ---
 constexpr int PIN_MOISTURE = 36;

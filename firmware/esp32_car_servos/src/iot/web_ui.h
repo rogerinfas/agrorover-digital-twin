@@ -31,12 +31,6 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
       margin: 0 0 10px 0; font-size: 0.78rem; color: #546b5d; text-transform: uppercase;
       font-weight: 700; letter-spacing: 0.4px; display: flex; justify-content: space-between; align-items: center;
     }
-    .macro-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .macro-btn {
-      border: 1px solid #1f6f43; background: #1f6f43; color: #ffffff; border-radius: 8px;
-      padding: 10px 8px; font-size: 0.81rem; font-weight: 700; cursor: pointer;
-    }
-    .macro-btn.secondary { background: #eef5f0; color: #1f6f43; }
     .pad {
       display: grid; grid-template-columns: repeat(3, 84px); grid-template-rows: repeat(3, 70px);
       gap: 9px; justify-content: center;
@@ -83,7 +77,7 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
     </header>
 
     <section class="card">
-      <div class="section-title"><span>Humedad de Suelo y Misiones</span><span id="poseLabel">(0, 0) cm</span></div>
+      <div class="section-title"><span>Humedad de Suelo en Vivo</span><span id="poseLabel">(0, 0) cm</span></div>
       <div class="moist-row">
         <span class="moist-pct" id="moistPct">--%</span>
         <div class="moist-meta">
@@ -92,10 +86,6 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
         </div>
       </div>
       <div class="moist-bar-bg"><div class="moist-bar" id="moistBar"></div></div>
-      <div class="macro-row">
-        <button class="macro-btn" onclick="triggerMacro('sample')">Muestrear Suelo (M)</button>
-        <button class="macro-btn secondary" onclick="triggerMacro('harvest')">Registrar Cosecha (H)</button>
-      </div>
     </section>
 
     <section class="card">
@@ -130,8 +120,6 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
         <div><span class="kbd-key">J</span> / <span class="kbd-key">L</span> Articul. Izq/Der</div>
         <div><span class="kbd-key">Q</span> / <span class="kbd-key">E</span> Garra Abrir/Cerrar</div>
         <div><span class="kbd-key">R</span> / <span class="kbd-key">F</span> Sonda Subir/Bajar</div>
-        <div><span class="kbd-key">M</span> Macro Muestra Suelo</div>
-        <div><span class="kbd-key">H</span> Registrar Cosecha</div>
         <div><span class="kbd-key">C</span> Centrar 90&deg;</div>
         <div><span class="kbd-key">X</span> Alternar Laser</div>
       </div>
@@ -147,10 +135,6 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
       const timer = setTimeout(() => ctrl.abort(), 1500);
       try { await fetch(url, { cache: 'no-store', signal: ctrl.signal }); }
       finally { clearTimeout(timer); }
-    }
-
-    function triggerMacro(action) {
-      fetchFast('/macro?a=' + action).catch(() => {});
     }
 
     let carInFlight = false;
@@ -269,7 +253,7 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
     window.addEventListener('keydown', (e) => {
       const k = (e.key || '').toLowerCase();
       const isSpace = (e.code === 'Space' || k === ' ');
-      if (!isSpace && !carKeyMap[k] && !servoKeyMap[k] && !['c','x','m','h'].includes(k)) return;
+      if (!isSpace && !carKeyMap[k] && !servoKeyMap[k] && !['c','x'].includes(k)) return;
       e.preventDefault();
       if (document.activeElement && document.activeElement.blur && document.activeElement !== document.body) document.activeElement.blur();
 
@@ -290,8 +274,6 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
         kbdBadge.textContent = k.toUpperCase() + ' - ' + m.label + ' (' + ang + '\u00B0)';
         return;
       }
-      if (k === 'm' && !e.repeat) { triggerMacro('sample'); kbdBadge.textContent = 'M - Macro Muestra'; return; }
-      if (k === 'h' && !e.repeat) { triggerMacro('harvest'); kbdBadge.textContent = 'H - Cosecha +1'; return; }
       if (k === 'c' && !e.repeat) { servos.forEach(s => setServo(s.id, 90)); kbdBadge.textContent = 'C - Centrar 90\u00B0'; return; }
       if (k === 'x' && !e.repeat) {
         const nextMode = currentLaserMode === 'off' ? 'on' : (currentLaserMode === 'on' ? 'blink' : 'off');

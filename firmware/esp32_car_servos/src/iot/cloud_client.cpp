@@ -5,22 +5,19 @@
 #include <NetworkClientSecure.h>
 
 void CloudClient::begin() {
-  queue_ = xQueueCreate(16, sizeof(TelemetryFrame));
+  queue_ = xQueueCreate(12, sizeof(TelemetryFrame));
   xTaskCreatePinnedToCore(taskEntry, "IoTCloudTask", 8192, this, 1, nullptr, 0);
 }
 
-void CloudClient::enqueue(TelemetryEventType evtType,
-                          const Pose2D& pose,
+void CloudClient::enqueue(const Pose2D& pose,
                           const char* motion,
                           const char* laserMode,
                           const int* servos,
                           int moistRaw,
-                          int moistPct,
-                          bool forceImportant) {
+                          int moistPct) {
   if (!queue_) return;
 
   TelemetryFrame f;
-  f.eventType = evtType;
   f.x_cm = pose.x_cm;
   f.y_cm = pose.y_cm;
   f.theta_deg = pose.theta_deg;
@@ -34,15 +31,7 @@ void CloudClient::enqueue(TelemetryEventType evtType,
   f.moisture_pct = moistPct;
   f.rssi = (WiFi.status() == WL_CONNECTED) ? WiFi.RSSI() : 0;
 
-  if (forceImportant) {
-    if (xQueueSend(queue_, &f, 0) != pdTRUE) {
-      TelemetryFrame dropped;
-      xQueueReceive(queue_, &dropped, 0);
-      xQueueSend(queue_, &f, 0);
-    }
-  } else {
-    xQueueSend(queue_, &f, 0);
-  }
+  xQueueSend(queue_, &f, 0);
   lastQueuedAt_ = millis();
 }
 
@@ -59,7 +48,7 @@ void CloudClient::taskEntry(void* param) {
 void CloudClient::taskLoop() {
   unsigned long lastWifiAttempt = 0;
   NetworkClientSecure secureClient;
-  secureClient.setInsecure(); // ponytail: TLS sin CA bundle en microcontrolador; fijar root CA de Cloudflare si se requiere mTLS
+  secureClient.setInsecure(); // ponytail: TLS sin CA bundle en ESP32; fijar root CA de Cloudflare si se requiere mTLS
   HTTPClient http;
   http.setReuse(true);
 
@@ -77,17 +66,13 @@ void CloudClient::taskLoop() {
       continue;
     }
 
-    const char* evtName = "STATE";
-    if (frame.eventType == EVT_SOIL_SAMPLE) evtName = "SOIL_SAMPLE";
-    else if (frame.eventType == EVT_CROP_HARVESTED) evtName = "CROP_HARVESTED";
-
-    char payload[380];
+    char payload[340];
     snprintf(
       payload, sizeof(payload),
-      "{\"event\":\"%s\",\"x_cm\":%.1f,\"y_cm\":%.1f,\"theta_deg\":%.1f,"
+      "{\"x_cm\":%.1f,\"y_cm\":%.1f,\"theta_deg\":%.1f,"
       "\"distance_cm\":%.1f,\"motion\":\"%s\",\"laser_mode\":\"%s\","
       "\"servos\":[%d,%d,%d,%d,%d],\"moisture_raw\":%d,\"moisture_pct\":%d,\"rssi\":%d}",
-      evtName, frame.x_cm, frame.y_cm, frame.theta_deg, frame.distance_cm,
+      frame.x_cm, frame.y_cm, frame.theta_deg, frame.distance_cm,
       frame.motion, frame.laser,
       frame.servos[0], frame.servos[1], frame.servos[2], frame.servos[3], frame.servos[4],
       frame.moisture_raw, frame.moisture_pct, frame.rssi

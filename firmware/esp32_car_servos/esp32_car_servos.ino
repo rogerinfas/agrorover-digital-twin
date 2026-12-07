@@ -14,43 +14,32 @@
 #include "src/hardware/motor_driver.h"
 #include "src/hardware/servo_arm.h"
 #include "src/hardware/sensors_laser.h"
-#include "src/iot/soil_macro.h"
 #include "src/iot/cloud_client.h"
 #include "src/iot/web_ui.h"
 
 // --- Objetos de hardware e IoT (POO) ---
-MotorDriver     motors;
-ServoArm        servos;
-SoilSensor      soil;
-LaserPointer    laser;
-SoilSampleMacro sampleMacro;
-CloudClient     cloud;
-WebServer       server(80);
+MotorDriver  motors;
+ServoArm     servos;
+SoilSensor   soil;
+LaserPointer laser;
+CloudClient  cloud;
+WebServer    server(80);
 
 // --- Estado cinematico actualizado con funciones puras ---
 Pose2D pose = Pure::initialPose();
 unsigned long lastOdometryMs = 0;
 unsigned long motorAutoStopAt = 0;
 
-void pushTelemetry(TelemetryEventType evt, bool forceImportant = false) {
-  cloud.enqueue(evt, pose, motors.motion(), laser.modeStr(),
-                servos.angles(), soil.raw(), soil.pct(), forceImportant);
-}
-
-void resetPose() {
-  pose = Pure::initialPose();
-  pushTelemetry(EVT_STATE, true);
-}
-
-void recordHarvest() {
-  soil.sampleNow(8);
-  pushTelemetry(EVT_CROP_HARVESTED, true);
-  Serial.printf("[COSECHA] Cultivo en (%.1f, %.1f) | Humedad=%d%%\n",
-                pose.x_cm, pose.y_cm, soil.pct());
+void pushTelemetry() {
+  cloud.enqueue(pose, motors.motion(), laser.modeStr(),
+                servos.angles(), soil.raw(), soil.pct());
 }
 
 void updateOdometry() {
-  if (cloud.consumeResetPoseFlag()) resetPose();
+  if (cloud.consumeResetPoseFlag()) {
+    pose = Pure::initialPose();
+    pushTelemetry();
+  }
 
   unsigned long now = millis();
   if (lastOdometryMs == 0) { lastOdometryMs = now; return; }
@@ -80,7 +69,7 @@ void registerWebRoutes() {
     else if (d == "test_r")   motors.testRightFwd();
     else if (d == "test_l")   motors.testLeftFwd();
     else                      motors.stop();
-    if (prev != motors.motion()) pushTelemetry(EVT_STATE);
+    if (prev != motors.motion()) pushTelemetry();
     server.send(200, "text/plain", "OK");
   });
 
@@ -101,15 +90,7 @@ void registerWebRoutes() {
   server.on("/laser", HTTP_GET, []() {
     String m = server.arg("m");
     laser.setMode(m == "on" ? 1 : (m == "blink" ? 2 : 0));
-    pushTelemetry(EVT_STATE);
-    server.send(200, "text/plain", "OK");
-  });
-
-  server.on("/macro", HTTP_GET, []() {
-    String a = server.arg("a");
-    if      (a == "sample")  sampleMacro.start(motors, servos, laser);
-    else if (a == "harvest") recordHarvest();
-    else if (a == "reset")   resetPose();
+    pushTelemetry();
     server.send(200, "text/plain", "OK");
   });
 
@@ -132,8 +113,6 @@ void handleSerialDiagnostics() {
     else if (c == 'l') { motors.testLeftFwd();  motorAutoStopAt = millis() + 1000; }
     else if (c == 'L') { motors.testLeftBwd();  motorAutoStopAt = millis() + 1000; }
     else if (c == 's' || c == 'x') { motors.stop(); motorAutoStopAt = 0; }
-    else if (c == 'm') { sampleMacro.start(motors, servos, laser); }
-    else if (c == 'h') { recordHarvest(); }
   }
   if (motorAutoStopAt != 0 && millis() >= motorAutoStopAt) {
     motors.stop();
@@ -166,18 +145,11 @@ void loop() {
   handleSerialDiagnostics();
   laser.update();
   servos.update();
-
-  if (sampleMacro.update(servos, soil, laser)) {
-    pushTelemetry(EVT_SOIL_SAMPLE, true);
-    Serial.printf("[MACRO] Muestra en (%.1f, %.1f): %d%% (ADC=%d)\n",
-                  pose.x_cm, pose.y_cm, soil.pct(), soil.raw());
-  }
-
   updateOdometry();
   soil.updatePeriodic();
 
-  bool active = motors.isMoving() || servos.isMoving() || sampleMacro.isRunning();
+  bool active = motors.isMoving() || servos.isMoving();
   if (millis() - cloud.lastQueuedAt() >= (active ? 320UL : 2200UL)) {
-    pushTelemetry(EVT_STATE);
+    pushTelemetry();
   }
 }
