@@ -14,6 +14,7 @@ Proyecto Final del curso **IoT y Robótica** — Carrera Profesional de Ingenier
   - `src/index.ts`: API en tiempo real (`/ws`, `/api/state`, `/api/telemetry`, `/api/reset`).
   - `public/`: Interfaz web blanco y verde con el **Plano 2D del Recorrido**, **Estado Mecánico de los 5 Servos** y tarjetas de telemetría en vivo.
 - [`firmware/esp32_car_servos/`](./firmware/esp32_car_servos/): Firmware modular para ESP32 combinando **POO** y **Programación Funcional**:
+  - [`ARQUITECTURA_FIRMWARE.md`](./firmware/esp32_car_servos/ARQUITECTURA_FIRMWARE.md): Justificación de la división en carpetas, aplicación de POO, funciones puras y flujo Dual-Core.
   - `esp32_car_servos.ino`: Punto de entrada (`setup`, `loop`, rutas HTTP locales).
   - `src/config/config.h`: Pines, límites calibrados de servos (`80–150°`, `0–180°`, `0–90°`, `90–180°`, `0–105°`) y red Wi-Fi `AP+STA`.
   - `src/functional/pure_functions.h`: **Programación Funcional** — funciones puras sin efectos secundarios para conversión PWM, garra en espejo, humedad porcentual y odometría inmutable (`Pose2D`).
