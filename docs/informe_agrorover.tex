@@ -1,0 +1,258 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{mathptmx}
+\usepackage{courier}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{listings}
+
+% Paleta institucional limpia (blanco y verde agricola)
+\definecolor{GreenDark}{HTML}{14452B}
+\definecolor{GreenMain}{HTML}{1F6F43}
+\definecolor{GreenLight}{HTML}{EEF5F0}
+\definecolor{TextGray}{HTML}{334139}
+\definecolor{CodeBg}{HTML}{F7FAF7}
+\definecolor{RuleGray}{HTML}{C9D8CC}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=GreenDark,
+  urlcolor=GreenMain,
+  pdftitle={Informe Final - AgroRover Digital Twin},
+  pdfauthor={Roger Euclides Infa Sanchez, Rodrigo Ojeda Arce}
+}
+
+% Formato de titulos
+\titleformat{\section}
+  {\large\bfseries\color{GreenDark}}
+  {\thesection.}{0.5em}{}[\vspace{-0.4em}\color{GreenMain}\rule{\textwidth}{0.8pt}]
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{GreenMain}}
+  {\thesubsection}{0.5em}{}
+
+% Encabezado y pie de pagina
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{TextGray}Universidad La Salle -- IoT y Rob\'otica}
+\fancyhead[R]{\small\color{GreenMain}AgroRover Digital Twin}
+\fancyfoot[C]{\small\color{TextGray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\headheight}{15pt}
+
+% Estilo de bloques de codigo / arbol
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{RuleGray},
+  breaklines=true,
+  columns=fullflexible,
+  xleftmargin=0.4em,
+  xrightmargin=0.4em,
+  aboveskip=0.6em,
+  belowskip=0.6em
+}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ================= PORTADA =================
+\begin{titlepage}
+  \centering
+  \vspace*{1cm}
+  {\Large\bfseries\color{GreenDark} UNIVERSIDAD LA SALLE -- AREQUIPA}\\[0.25cm]
+  {\normalsize\color{TextGray} Facultad de Ingenier\'ia -- Carrera Profesional de Ingenier\'ia de Software}\\[0.2cm]
+  {\normalsize\color{GreenMain}\bfseries Curso: IoT y Rob\'otica (Examen Final)}
+
+  \vspace{2.2cm}
+  {\color{GreenMain}\rule{\textwidth}{1.5pt}}\\[0.6cm]
+  {\LARGE\bfseries\color{GreenDark} AgroRover Digital Twin}\\[0.35cm]
+  {\large\color{TextGray} Robot M\'ovil 4WD con Brazo Rob\'otico, Medici\'on de Humedad de Suelo\\y Gemelo Digital en Tiempo Real}\\[0.5cm]
+  {\color{GreenMain}\rule{\textwidth}{1.5pt}}
+
+  \vspace{2.2cm}
+  \begin{tabular}{rl}
+    \textbf{Integrantes:} & Roger Euclides Infa Sanchez \\
+                          & Rodrigo Ojeda Arce \\[0.35cm]
+    \textbf{Plataforma Web:} & \small\url{https://agrorover.webcoresys.com} \\[0.2cm]
+    \textbf{Repositorio:} & \small\url{https://github.com/rogerinfas/agrorover-digital-twin} \\
+  \end{tabular}
+
+  \vfill
+  {\normalsize\color{TextGray} Arequipa, Per\'u -- 2026}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ================= 1. INTRODUCCION =================
+\section{Introducci\'on}
+
+El proyecto \textbf{AgroRover Digital Twin} consiste en el dise\~no y construcci\'on de un robot m\'ovil de cuatro ruedas (4WD) equipado con un brazo rob\'otico articulado, una garra recolectora de doble mordaza, una sonda retr\'actil de humedad de suelo y un puntero l\'aser frontal de alineaci\'on. El sistema est\'a controlado por un microcontrolador \textbf{ESP32} y conectado en tiempo real a un \textbf{Gemelo Digital web} desplegado en la nube (\url{https://agrorover.webcoresys.com}).
+
+La idea principal es unir la rob\'otica m\'ovil con el Internet de las Cosas (IoT) en un prototipo funcional y f\'acil de operar. Desde un celular o una computadora con teclado Bluetooth, un operador puede conducir el robot, bajar la sonda para medir la humedad del terreno, alinear el brazo con el l\'aser y abrir o cerrar la garra para sujetar objetos o cultivos peque\~nos. Al mismo tiempo, cualquier persona conectada a la p\'agina web puede ver en vivo el recorrido del robot en un plano 2D, el estado exacto de sus 5 servomotores y la humedad medida en el suelo.
+
+% ================= 2. PROBLEMATICA =================
+\section{Problem\'atica}
+
+En la agricultura de peque\~na y mediana escala (como la que predomina en los valles de Arequipa), muchas tareas de revisi\'on de campo y recolecci\'on siguen haci\'endose de forma manual y sin registro de datos. Esto genera tres problemas concretos:
+
+\begin{itemize}[leftmargin=1.4em, itemsep=0.25em]
+  \item \textbf{Riego sin medici\'on real:} Con frecuencia se riega por costumbre o a simple vista, lo que provoca desperdicio de agua cuando el suelo ya est\'a h\'umedo o estr\'es en las plantas cuando el terreno est\'a demasiado seco.
+  \item \textbf{Trabajo repetitivo y postura inc\'omoda:} Revisar el suelo a ras de tierra y manipular productos peque\~nos a lo largo de un surco exige esfuerzo f\'isico constante.
+  \item \textbf{Falta de trazabilidad remota:} Los prototipos rob\'oticos simples suelen controlarse solo de forma local sin guardar ni mostrar en tiempo real d\'onde estuvo el equipo ni en qu\'e posici\'on quedaron sus actuadores.
+\end{itemize}
+
+Frente a esto, se necesita una soluci\'on econ\'omica, modular y replicable que combine movilidad en terreno, manipulaci\'on mec\'anica controlada, medici\'on de humedad y visualizaci\'on remota en vivo.
+
+% ================= 3. ALCANCE =================
+\section{Alcance}
+
+\subsection{Lo que incluye el prototipo}
+\begin{itemize}[leftmargin=1.4em, itemsep=0.25em]
+  \item \textbf{Plataforma m\'ovil 4WD:} Chasis acr\'ilico de doble nivel con 4 motorreductores TT gobernados por un puente H \texttt{L298N} (avance, retroceso y giros sobre su eje).
+  \item \textbf{Brazo rob\'otico y sonda (5 servomotores):} Control PWM suave sin bloqueos para elevaci\'on principal (\texttt{MG995}), giro lateral (\texttt{SG90}), garra doble en espejo (\texttt{2x SG90}) y brazo retr\'actil de sonda (\texttt{SG90}), todos protegidos con l\'imites f\'isicos calibrados.
+  \item \textbf{Sens\'orica y punter\'ia:} Lectura continua del sensor de humedad de suelo \texttt{YL-69/FC-28} a \texttt{3.3 V} por \texttt{ADC1} y control del m\'odulo l\'aser rojo \texttt{KY-008} (apagado, alineaci\'on fija y baliza intermitente).
+  \item \textbf{Control dual y conectividad IoT:} Red h\'ibrida \texttt{WIFI\_AP\_STA} en el ESP32 que brinda un mando web local (\texttt{192.168.4.1}) compatible con pantalla t\'actil y teclado Bluetooth, mientras env\'ia telemetr\'ia HTTPS en segundo plano (\textbf{Core 0}) hacia la nube.
+  \item \textbf{Gemelo Digital web y persistencia:} Interfaz en Cloudflare (\url{https://agrorover.webcoresys.com}) con WebSockets en vivo, Plano 2D del recorrido, esquema animado de los 5 servos, almacenamiento del recorrido activo en base de datos SQL (\textbf{Cloudflare D1}) y bot\'on \textbf{Limpiar recorrido} para iniciar desde cero.
+\end{itemize}
+
+\subsection{Limitaciones del prototipo}
+El prototipo opera en modo teleoperado (no incluye navegaci\'on aut\'onoma con c\'amara ni GPS RTK), utiliza estimaci\'on de posici\'on por tiempo y velocidad (\emph{Dead-Reckoning}) calibrada para maqueta o superficie plana, y no cuenta con sellado impermeable de grado industrial para lluvia intensa.
+
+% ================= 4. OBJETIVO GENERAL =================
+\section{Objetivo General}
+
+Dise\~nar, construir y validar un robot m\'ovil 4WD con brazo rob\'otico, sensor de humedad de suelo y puntero l\'aser, integrado mediante un firmware modular en ESP32 a un Gemelo Digital web en tiempo real que permita visualizar su recorrido, sus actuadores y las lecturas del terreno.
+
+% ================= 5. OBJETIVOS ESPECIFICOS =================
+\section{Objetivos Espec\'ificos}
+
+\begin{enumerate}[leftmargin=1.5em, itemsep=0.25em]
+  \item Implementar la tracci\'on diferencial 4WD y el sistema de alimentaci\'on dual independiente (bater\'ias \texttt{18650} para tracci\'on y pilas \texttt{4xAA} para servos) con tierra com\'un para evitar reinicios del ESP32.
+  \item Calibrar y controlar 5 servomotores mediante rampas suaves no bloqueantes y movimiento sincronizado en espejo en la garra, evitando golpes mec\'anicos y picos de corriente.
+  \item Integrar el sensor de humedad de suelo \texttt{YL-69} en el canal anal\'ogico \texttt{ADC1} (\texttt{GPIO36}) y el puntero l\'aser \texttt{KY-008} (\texttt{D33}) para apoyar la alineaci\'on y medici\'on en campo.
+  \item Estructurar el firmware del ESP32 en m\'odulos claros combinando Programaci\'on Orientada a Objetos (POO) y Programaci\'on Funcional, ejecutando el control en tiempo real en el \textbf{Core 1} y la comunicaci\'on Cloud en el \textbf{Core 0}.
+  \item Desplegar un Gemelo Digital web en tiempo real con WebSockets y base de datos Cloudflare D1 que grafique la trayectoria 2D, anime los 5 servos y permita limpiar el recorrido para iniciar nuevas pruebas.
+\end{enumerate}
+
+% ================= 6. IMPLEMENTACION =================
+\section{Implementaci\'on}
+
+\subsection{Hardware, Conexiones y Alimentaci\'on}
+
+Para lograr estabilidad el\'ectrica se separaron las fuentes de energ\'ia en dos bancos independientes unidos \'unicamente por la tierra com\'un (\texttt{GND}):
+\begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
+  \item \textbf{Banco 1 (Tracci\'on y l\'ogica):} Dos bater\'ias recargables Li-Ion \texttt{18650} en serie (\texttt{7.4 V} nominales) conectadas al puente H \texttt{L298N}, cuyo regulador interno de \texttt{5 V} alimenta el ESP32 en modo aut\'onomo. Como regla de seguridad, \textbf{nunca} se conecta \texttt{VIN} al mismo tiempo que el cable USB-C a la computadora.
+  \item \textbf{Banco 2 (5 Servomotores):} Portapilas de \texttt{4xAA} con interruptor dedicado exclusivamente al riel de potencia de los 5 servos, evitando que los picos de corriente del \texttt{MG995} reinicien el microcontrolador.
+\end{itemize}
+
+\begin{table}[h!]
+\centering
+\caption{Mapa de pines del ESP32 y rangos operativos calibrados.}
+\vspace{0.3em}
+\small
+\begin{tabularx}{\textwidth}{l l l X}
+\toprule
+\textbf{M\'odulo / Actuador} & \textbf{Pin ESP32} & \textbf{Rango / Tipo} & \textbf{Funci\'on en el Rover} \\
+\midrule
+Puente H L298N (Izq.) & \texttt{D2}, \texttt{D4} & Digital (\texttt{IN1/IN2}) & Control de los 2 motores TT izquierdos. \\
+Puente H L298N (Der.) & \texttt{D18}, \texttt{D19} & Digital (\texttt{IN3/IN4}) & Control de los 2 motores TT derechos. \\
+Servo 1 -- MG995 & \texttt{D23} & \texttt{80\textdegree{} -- 150\textdegree{}} (init \texttt{90\textdegree{}}) & Elevaci\'on principal (arriba/abajo) del brazo. \\
+Servo 2 -- SG90 & \texttt{D22} & \texttt{0\textdegree{} -- 180\textdegree{}} (init \texttt{90\textdegree{}}) & Giro lateral (izquierda/derecha) del brazo. \\
+Servo 3 -- SG90 (Garra Izq.) & \texttt{D25} & \texttt{45\textdegree{} -- 85\textdegree{}} (init \texttt{85\textdegree{}}) & Mordaza izquierda controlada por \'angulo $\alpha$. \\
+Servo 4 -- SG90 (Garra Der.) & \texttt{D26} & \texttt{95\textdegree{} -- 135\textdegree{}} (init \texttt{95\textdegree{}}) & Mordaza derecha en espejo ($180^\circ - \alpha$). \\
+Servo 5 -- SG90 (Sonda) & \texttt{D13} & \texttt{0\textdegree{} -- 105\textdegree{}} (init \texttt{90\textdegree{}}) & Brazo retr\'actil que baja y sube la sonda de humedad. \\
+Sensor Humedad YL-69 & \texttt{VP (GPIO36)} & Entrada \texttt{ADC1} (3.3 V) & Lectura anal\'ogica 12 bits (\texttt{4095} seco a \texttt{1400} h\'umedo). \\
+L\'aser Frontal KY-008 & \texttt{D33} & Digital (3.3 V) & Punter\'ia \'optica frontal (\texttt{off}, \texttt{on}, \texttt{blink}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Arquitectura Modular del Firmware (POO + Programaci\'on Funcional)}
+
+En lugar de mantener un \'unico archivo \texttt{.ino} extenso y dif\'icil de mantener, el firmware se dividi\'o en archivos cortos y ordenados dentro de \texttt{src/}, combinando \textbf{POO} y \textbf{Programaci\'on Funcional} de manera sencilla:
+
+\begin{lstlisting}
+firmware/esp32_car_servos/
+|-- esp32_car_servos.ino          # setup(), loop() y rutas HTTP locales
+|-- ARQUITECTURA_FIRMWARE.md      # Documentacion de decisiones de diseno
+`-- src/
+    |-- config/config.h           # Pines, limites calibrados y red Wi-Fi
+    |-- functional/pure_functions.h # Funciones puras (PWM, espejo, humedad, odometria)
+    |-- hardware/
+    |   |-- motor_driver.h/.cpp   # Clase MotorDriver (puente H L298N)
+    |   |-- servo_arm.h/.cpp      # Clase ServoArm (5 servos con rampa suave)
+    |   `-- sensors_laser.h/.cpp  # Clases SoilSensor (YL-69) y LaserPointer (KY-008)
+    `-- iot/
+        |-- cloud_client.h/.cpp   # Clase CloudClient (cola FreeRTOS Core 0 + HTTPS)
+        `-- web_ui.h              # Mando web local (HTML/CSS/JS en Flash PROGMEM)
+\end{lstlisting}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=0.25em]
+  \item \textbf{Programaci\'on Orientada a Objetos (POO):} Cada componente f\'isico o de red se encapsula en una clase con estado privado y m\'etodos claros (\texttt{MotorDriver}, \texttt{ServoArm}, \texttt{SoilSensor}, \texttt{LaserPointer} y \texttt{CloudClient}). El archivo principal solo instancia estos objetos y los coordina.
+  \item \textbf{Programaci\'on Funcional:} En \texttt{pure\_functions.h} viven las funciones matem\'aticas puras (sin tocar pines ni variables globales): conversi\'on de \'angulo a ciclo PWM (\texttt{angleToPwmDuty}), c\'alculo de espejo (\texttt{mirrorClawAngle}), conversi\'on ADC a porcentaje (\texttt{adcToMoisturePct}) y c\'alculo de odometr\'ia (\texttt{nextPose}), que recibe la posici\'on actual como constante y devuelve una nueva estructura \texttt{Pose2D}.
+  \item \textbf{Ejecuci\'on Dual-Core con FreeRTOS:} El \textbf{Core 1} atiende sin pausas el servidor web local, los motores y las rampas de los 5 servos. El \textbf{Core 0} ejecuta \texttt{CloudClient}, leyendo paquetes de una cola FreeRTOS y envi\'andolos por HTTPS a Cloudflare. Si el Wi-Fi se corta o tarda, el carrito sigue respondiendo al instante.
+\end{itemize}
+
+\subsection{Mando Local y Gemelo Digital en la Nube}
+
+El ESP32 opera en modo h\'ibrido \texttt{WIFI\_AP\_STA}:
+\begin{enumerate}[leftmargin=1.5em, itemsep=0.25em]
+  \item \textbf{Control local (\texttt{192.168.4.1}):} Red propia \texttt{ESP32\_Carrito} que sirve una p\'agina ligera en blanco y verde para manejar el carrito y los 5 servos desde celular o mediante teclado Bluetooth (\texttt{WASD}/Flechas para conducir, \texttt{Espacio} STOP, \texttt{I/K} elevaci\'on, \texttt{J/L} giro lateral, \texttt{Q/E} garra, \texttt{R/F} sonda, \texttt{C} posici\'on inicial y \texttt{X} l\'aser).
+  \item \textbf{Gemelo Digital en la nube (\url{https://agrorover.webcoresys.com}):} Desplegado en \textbf{Cloudflare Workers} con un \textbf{Durable Object} para retransmitir datos por \textbf{WebSockets} a todos los espectadores en vivo y una \'unica tabla SQL en \textbf{Cloudflare D1} (\texttt{telemetry\_trail}) que guarda los puntos del recorrido actual. La interfaz muestra 4 tarjetas b\'asicas (Humedad, Posici\'on, Recorrido, L\'aser), el \textbf{Plano 2D del Recorrido} y el panel \textbf{Estado Mec\'anico de Actuadores (5 Servos)} animado en tiempo real. Al pulsar \textbf{Limpiar recorrido}, el backend ejecuta \texttt{DELETE FROM telemetry\_trail} en D1 y env\'ia la se\~nal \texttt{resetPose} al ESP32 para volver a \texttt{(0, 0)}.
+\end{enumerate}
+
+% ================= 7. PRUEBAS Y RESULTADOS =================
+\section{Pruebas y Resultados}
+
+Se realizaron pruebas funcionales de cada subsistema y del sistema completo para comprobar su precisi\'on y estabilidad antes de la presentaci\'on final.
+
+\begin{table}[ht!]
+\centering
+\caption{Resumen de pruebas ejecutadas y resultados obtenidos.}
+\vspace{0.3em}
+\small
+\begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.0cm}}
+\toprule
+\textbf{N\textsuperscript{o}} & \textbf{Prueba} & \textbf{Procedimiento realizado} & \textbf{Resultado} \\
+\midrule
+1 & Tracci\'on 4WD & Comandos de avance, retroceso, giro izquierdo, giro derecho y parada de emergencia desde mando web y puerto serial. & \textbf{Exitoso.} Giros suaves sin reinicios del ESP32. \\
+2 & L\'imites y rampa de 5 servos & Movimiento gradual del brazo \texttt{MG995} (\texttt{80--150\textdegree{}}), giro lateral (\texttt{0--180\textdegree{}}), garra espejo (\texttt{45--85\textdegree{}} / \texttt{95--135\textdegree{}}) y sonda (\texttt{0--105\textdegree{}}). & \textbf{Exitoso.} Sin golpes mec\'anicos ni trabas. \\
+3 & Sensor de humedad \texttt{YL-69} & Lectura del ADC1 (\texttt{GPIO36}) al aire libre (\texttt{\textasciitilde 4095}, 0\%) y al introducir la sonda en sustrato h\'umedo. & \textbf{Exitoso.} Conversi\'on estable a 0\%--100\%. \\
+4 & Puntero l\'aser \texttt{KY-008} & Cambio entre modos \texttt{off}, \texttt{on} (alineaci\'on fija) y \texttt{blink} (baliza cada 250 ms) desde bot\'on y tecla \texttt{X}. & \textbf{Exitoso.} Respuesta inmediata y reflejo en web. \\
+5 & Teclado Bluetooth & Conducci\'on continua con \texttt{WASD} y ajuste simult\'aneo de brazo y garra con teclas \texttt{I/K}, \texttt{J/L}, \texttt{Q/E} y \texttt{R/F}. & \textbf{Exitoso.} Control fluido sin bloqueos. \\
+6 & Red h\'ibrida Dual-Core & Operaci\'on simult\'anea del AP local y env\'io HTTPS por Hotspot al servidor Cloudflare desde el Core 0. & \textbf{Exitoso.} Sin lag en motores ni servos. \\
+7 & Gemelo Digital en vivo & Apertura de \url{https://agrorover.webcoresys.com} en m\'ultiples dispositivos para observar el Plano 2D y los 5 servos. & \textbf{Exitoso.} Actualizaci\'on instant\'anea v\'ia WebSocket. \\
+8 & Persistencia D1 y reinicio & Registro de puntos en la tabla \texttt{telemetry\_trail} y ejecuci\'on del bot\'on \textbf{Limpiar recorrido}. & \textbf{Exitoso.} Tabla vaciada y odometr\'ia en \texttt{(0,0)}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Durante las pruebas tambi\'en se verific\'o un hallazgo importante de hardware: al usar pilas \texttt{AA} econ\'omicas de zinc-carb\'on bajo carga alta de los 5 servos, el voltaje cae r\'apidamente; reemplazarlas por pilas alcalinas (\texttt{LR6}) o recargables \texttt{NiMH} mantiene el torque estable del brazo \texttt{MG995} y la garra doble.
+
+% ================= 8. CONCLUSIONES =================
+\section{Conclusiones}
+
+\begin{enumerate}[leftmargin=1.5em, itemsep=0.25em]
+  \item Se logr\'o integrar de manera estable un robot m\'ovil 4WD, un brazo manipulador con garra en espejo, una sonda de humedad y un puntero l\'aser bajo un \'unico microcontrolador ESP32 con alimentaci\'on dual independiente.
+  \item Dividir el firmware en carpetas peque\~nas aplicando POO para el hardware y Programaci\'on Funcional para los c\'alculos matem\'aticos hizo el c\'odigo mucho m\'as claro, f\'acil de calibrar y sencillo de explicar.
+  \item Separar la telemetr\'ia en el \textbf{Core 0} mediante FreeRTOS garantiz\'o que la latencia de red nunca afecte la respuesta f\'isica del carrito ni de los servomotores.
+  \item Mantener el Gemelo Digital en Cloudflare enfocado en lo esencial (Plano 2D, 5 servos en tiempo real, humedad en vivo y una sola tabla SQL en D1 reiniciable) permiti\'o construir una aplicaci\'on IoT r\'apida, clara y lista para uso real.
+\end{enumerate}
+
+\end{document}

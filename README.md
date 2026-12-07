@@ -7,6 +7,7 @@ Proyecto Final del curso **IoT y Robótica** — Carrera Profesional de Ingenier
 
 ## Estructura del Repositorio
 
+- [`docs/informe_agrorover.tex`](./docs/informe_agrorover.tex) / [`docs/informe_agrorover.pdf`](./docs/informe_agrorover.pdf): Informe final completo en LaTeX y PDF (Introducción, Problemática, Alcance, Objetivos, Implementación, Pruebas y Conclusiones).
 - [`PROPUESTA_PROYECTO.md`](./PROPUESTA_PROYECTO.md): Propuesta técnica, arquitectura IoT Edge-Cloud y odometría *Dead-Reckoning*.
 - [`COMPONENTES_Y_HARDWARE.md`](./COMPONENTES_Y_HARDWARE.md): Catálogo técnico de sensores, actuadores, motores, controladores y fuentes de energía del rover.
 - [`cloud/`](./cloud/): Gemelo Digital en **Cloudflare Workers + Durable Objects (WebSockets) + Cloudflare D1** (`1` sola tabla `telemetry_trail` para el recorrido actual, reiniciable con un botón):
