@@ -7,6 +7,7 @@
 \usepackage{courier}
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{xcolor}
+\usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{longtable}
@@ -73,12 +74,13 @@
 % ================= PORTADA =================
 \begin{titlepage}
   \centering
-  \vspace*{1cm}
+  \vspace*{0.6cm}
+  \includegraphics[width=3.4cm]{img/logo_lasalle.png}\\[0.45cm]
   {\Large\bfseries\color{GreenDark} UNIVERSIDAD LA SALLE -- AREQUIPA}\\[0.25cm]
   {\normalsize\color{TextGray} Facultad de Ingenier\'ia -- Carrera Profesional de Ingenier\'ia de Software}\\[0.2cm]
   {\normalsize\color{GreenMain}\bfseries Curso: IoT y Rob\'otica (Examen Final)}
 
-  \vspace{2.2cm}
+  \vspace{1.5cm}
   {\color{GreenMain}\rule{\textwidth}{1.5pt}}\\[0.6cm]
   {\LARGE\bfseries\color{GreenDark} AgroRover Digital Twin}\\[0.35cm]
   {\large\color{TextGray} Robot M\'ovil 4WD con Brazo Rob\'otico, Medici\'on de Humedad de Suelo\\y Gemelo Digital en Tiempo Real}\\[0.5cm]
@@ -183,6 +185,27 @@ L\'aser Frontal KY-008 & \texttt{D33} & Digital (3.3 V) & Punter\'ia \'optica fr
 \end{tabularx}
 \end{table}
 
+\begin{figure}[ht!]
+  \centering
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=5.4cm,keepaspectratio]{img/01_ensamblaje_chasis.jpg}\\[0.35em]
+    {\footnotesize (a) Ensamblaje inicial del chasis 4WD, L298N y servomotores.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=5.4cm,keepaspectratio]{img/02_protoboard_alimentacion.jpg}\\[0.35em]
+    {\footnotesize (b) Distribuci\'on en protoboard con buses separados y tierra com\'un.}
+  \end{minipage}
+  \caption{Construcci\'on mec\'anica inicial y distribuci\'on el\'ectrica del prototipo.}
+\end{figure}
+
+\begin{figure}[ht!]
+  \centering
+  \includegraphics[width=0.52\textwidth,height=6.2cm,keepaspectratio]{img/03_esp32_pines.jpg}
+  \caption{Detalle del cableado de se\~nales y alimentaci\'on en el ESP32 DevKit V1.}
+\end{figure}
+
 \subsection{Arquitectura Modular del Firmware (POO + Programaci\'on Funcional)}
 
 En lugar de mantener un \'unico archivo \texttt{.ino} extenso y dif\'icil de mantener, el firmware se dividi\'o en archivos cortos y ordenados dentro de \texttt{src/}, combinando \textbf{POO} y \textbf{Programaci\'on Funcional} de manera sencilla:
@@ -245,6 +268,22 @@ Se realizaron pruebas funcionales de cada subsistema y del sistema completo para
 
 Durante las pruebas tambi\'en se verific\'o un hallazgo importante de hardware: al usar pilas \texttt{AA} econ\'omicas de zinc-carb\'on bajo carga alta de los 5 servos, el voltaje cae r\'apidamente; reemplazarlas por pilas alcalinas (\texttt{LR6}) o recargables \texttt{NiMH} mantiene el torque estable del brazo \texttt{MG995} y la garra doble.
 
+\begin{figure}[ht!]
+  \centering
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=5.6cm,keepaspectratio]{img/04_prototipo_completo.jpg}\\[0.35em]
+    {\footnotesize (a) Prototipo armado con brazo, garra doble, sonda YL-69 y fuente 4xAA.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=5.6cm,keepaspectratio]{img/05_pruebas_teclado.jpg}\\[0.35em]
+    {\footnotesize (b) Pruebas integrales con teclado Bluetooth y firmware en ejecuci\'on.}
+  \end{minipage}
+  \caption{Prototipo final ensamblado y validaci\'on funcional en banco de pruebas.}
+\end{figure}
+
+\clearpage
 % ================= 8. CONCLUSIONES =================
 \section{Conclusiones}
 
