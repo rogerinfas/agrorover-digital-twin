@@ -1,15 +1,15 @@
 (() => {
   const SERVO_META = [
-    { name: "S1 · MG995 Elevación (D23)", min: 75, max: 180 },
-    { name: "S2 · Articulación Lat. (D22)", min: 0, max: 180 },
+    { name: "S1 · Elevación MG995 (D23)", min: 75, max: 180 },
+    { name: "S2 · Giro Lateral (D22)", min: 0, max: 180 },
     { name: "S3 · Garra Izq. (D25)", min: 60, max: 150 },
-    { name: "S4 · Garra Der. Espejo (D26)", min: 30, max: 120 },
-    { name: "S5 · Sonda Humedad (D13)", min: 0, max: 135 },
+    { name: "S4 · Garra Der. (D26)", min: 30, max: 120 },
+    { name: "S5 · Brazo Sonda (D13)", min: 0, max: 135 },
   ];
 
   let appState = {
     missionId: "",
-    missionName: "Misión Activa",
+    missionName: "Parcela Activa",
     cropProfile: "cebolla",
     cropStage: "cosecha",
     roverOnline: false,
@@ -32,7 +32,6 @@
   const canvas = document.getElementById("mapCanvas");
   const ctx = canvas.getContext("2d");
 
-  // Build Servo Progress Bars
   const servoBarsEl = document.getElementById("servoBars");
   SERVO_META.forEach((m, idx) => {
     const row = document.createElement("div");
@@ -61,9 +60,9 @@
   new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
 
   function sampleColor(status) {
-    if (status === "OPTIMO" || status === "APTO_COSECHA") return "#22c55e";
-    if (status === "EXCESO_RIESGO") return "#3b82f6";
-    return "#ef4444";
+    if (status === "OPTIMO" || status === "APTO_COSECHA") return "#1f6f43";
+    if (status === "EXCESO_RIESGO") return "#1d5bbf";
+    return "#b42318";
   }
 
   function drawMap() {
@@ -71,7 +70,6 @@
     const h = canvas.clientHeight;
     ctx.clearRect(0, 0, w, h);
 
-    // Dynamic auto-scaling camera bounding box around trail + origin + rover
     let minX = -60, maxX = 60, minY = -40, maxY = 80;
     const pts = [...trail, ...samples, ...harvests, appState.pose];
     for (const p of pts) {
@@ -93,9 +91,9 @@
 
     const toScreen = (x, y) => [cx + x * scale, cy - y * scale];
 
-    // Draw 20 cm metric grid
+    // Light technical 20 cm survey grid
     const stepCm = 20;
-    ctx.strokeStyle = "#162033";
+    ctx.strokeStyle = "#e8efe6";
     ctx.lineWidth = 1;
     const startGX = Math.floor(minX / stepCm) * stepCm;
     const endGX = Math.ceil(maxX / stepCm) * stepCm;
@@ -116,9 +114,9 @@
       ctx.stroke();
     }
 
-    // Origin axes
+    // Origin cross (0, 0)
     const [ox, oy] = toScreen(0, 0);
-    ctx.strokeStyle = "#2b3b59";
+    ctx.strokeStyle = "#9bb097";
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(ox - 10, oy);
@@ -127,10 +125,10 @@
     ctx.lineTo(ox, oy + 10);
     ctx.stroke();
 
-    // Draw trajectory path
+    // Rover trajectory path
     if (trail.length > 1) {
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = "#1f6f43";
+      ctx.lineWidth = 2.4;
       ctx.lineJoin = "round";
       ctx.beginPath();
       trail.forEach((pt, idx) => {
@@ -141,41 +139,51 @@
       ctx.stroke();
     }
 
-    // Draw soil moisture pins
+    // Soil moisture sample markers
     for (const s of samples) {
       const [sx, sy] = toScreen(s.x_cm, s.y_cm);
       const col = sampleColor(s.diagnosis_status);
       ctx.fillStyle = col;
-      ctx.globalAlpha = 0.22;
+      ctx.globalAlpha = 0.14;
       ctx.beginPath();
-      ctx.arc(sx, sy, 16, 0, Math.PI * 2);
+      ctx.arc(sx, sy, 15, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
 
       ctx.beginPath();
-      ctx.arc(sx, sy, 6, 0, Math.PI * 2);
+      ctx.arc(sx, sy, 5.5, 0, Math.PI * 2);
       ctx.fillStyle = col;
       ctx.fill();
-      ctx.strokeStyle = "#0b0f17";
+      ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "bold 11px sans-serif";
-      ctx.fillText(`${s.moisture_pct}%`, sx + 9, sy - 6);
+      ctx.fillStyle = "#1b2820";
+      ctx.font = "600 11px sans-serif";
+      ctx.fillText(`${s.moisture_pct}%`, sx + 8, sy - 5);
     }
 
-    // Draw harvest markers
+    // Clean technical harvest markers [C1], [C2]
     harvests.forEach((hv, idx) => {
       const [hx, hy] = toScreen(hv.x_cm, hv.y_cm);
-      ctx.font = "15px sans-serif";
-      ctx.fillText("🌱", hx - 8, hy + 5);
-      ctx.fillStyle = "#86efac";
-      ctx.font = "bold 10px sans-serif";
-      ctx.fillText(`#${idx + 1}`, hx + 8, hy + 8);
+      ctx.fillStyle = "#14452b";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.rect(hx - 6, hy - 6, 12, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 8px sans-serif";
+      ctx.fillText("C", hx - 3, hy + 3);
+
+      ctx.fillStyle = "#14452b";
+      ctx.font = "600 10px sans-serif";
+      ctx.fillText(`#${idx + 1}`, hx + 8, hy + 4);
     });
 
-    // Draw Rover + Front Optical Laser
+    // Rover body + Optical Laser Ray
     const [rx, ry] = toScreen(appState.pose.x_cm, appState.pose.y_cm);
     const rad = (-appState.pose.theta_deg * Math.PI) / 180;
 
@@ -183,53 +191,49 @@
     ctx.translate(rx, ry);
     ctx.rotate(rad);
 
-    // Laser beam (KY-008)
     const showLaser =
       appState.laserMode === "on" ||
       (appState.laserMode === "blink" && laserBlinkTick);
     if (showLaser) {
-      ctx.strokeStyle = "#ef4444";
-      ctx.lineWidth = 2.2;
-      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
       ctx.beginPath();
       ctx.moveTo(14, 0);
-      ctx.lineTo(95, 0);
+      ctx.lineTo(92, 0);
       ctx.stroke();
       ctx.setLineDash([]);
     }
 
-    // Rover body
-    ctx.fillStyle = "#0284c7";
-    ctx.strokeStyle = "#f8fafc";
-    ctx.lineWidth = 1.8;
+    ctx.fillStyle = "#1f6f43";
+    ctx.strokeStyle = "#14452b";
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.roundRect(-13, -10, 26, 20, 4);
+    ctx.roundRect(-13, -9, 26, 18, 3);
     ctx.fill();
     ctx.stroke();
 
-    // Heading nose arrow
-    ctx.fillStyle = "#facc15";
+    ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    ctx.moveTo(13, 0);
-    ctx.lineTo(5, -5);
-    ctx.lineTo(5, 5);
+    ctx.moveTo(11, 0);
+    ctx.lineTo(3, -4.5);
+    ctx.lineTo(3, 4.5);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
 
-    // Scale legend bottom-left
-    ctx.fillStyle = "#8b9bb4";
+    ctx.fillStyle = "#5a6b5f";
     ctx.font = "11px monospace";
-    ctx.fillText("Grilla: 20 cm/cuadro", 10, h - 10);
+    ctx.fillText("Escala: 20 cm / div", 10, h - 10);
   }
 
   function updateUI(diagnosis) {
     document.getElementById("kpiMoist").textContent = `${appState.moisture.pct}%`;
-    document.getElementById("kpiAdc").textContent = `ADC VP: ${appState.moisture.raw}`;
+    document.getElementById("kpiAdc").textContent = `ADC GPIO36: ${appState.moisture.raw}`;
     document.getElementById("kpiPose").textContent = `(${appState.pose.x_cm}, ${appState.pose.y_cm}) cm`;
-    document.getElementById("kpiHeading").textContent = `Rumbo θ: ${appState.pose.theta_deg}°`;
+    document.getElementById("kpiHeading").textContent = `Orientación: ${appState.pose.theta_deg}°`;
     document.getElementById("kpiDist").textContent = `${appState.pose.distance_cm} cm`;
-    document.getElementById("kpiMotion").textContent = `Tracción: ${(appState.motion || "stop").toUpperCase()}`;
+    document.getElementById("kpiMotion").textContent = `Estado: ${(appState.motion || "stop").toUpperCase()}`;
     document.getElementById("kpiLaser").textContent = (appState.laserMode || "off").toUpperCase();
     document.getElementById("kpiSamples").textContent = String(appState.samplesCount);
     document.getElementById("kpiHarvests").textContent = String(appState.harvestsCount);
@@ -238,7 +242,6 @@
     document.getElementById("selCrop").value = appState.cropProfile;
     document.getElementById("selStage").value = appState.cropStage;
 
-    // Servo bars & SVG Kinematic Digital Twin
     appState.servos.forEach((ang, idx) => {
       const meta = SERVO_META[idx];
       const pct = Math.max(0, Math.min(100, ((ang - meta.min) / (meta.max - meta.min)) * 100));
@@ -246,24 +249,19 @@
       document.getElementById(`sBar${idx}`).style.width = `${pct}%`;
     });
 
-    // S1 MG995 (75..180 -> arm pitch -5°..-65°)
     const armPitch = -5 - ((appState.servos[0] - 75) / 105) * 58;
-    document.getElementById("svgArmGroup").setAttribute("transform", `translate(198, 138) rotate(${armPitch.toFixed(1)})`);
+    document.getElementById("svgArmGroup").setAttribute("transform", `translate(198, 136) rotate(${armPitch.toFixed(1)})`);
 
-    // S2 Lateral pan needle (0..180 -> -80°..+80°)
     const panDeg = ((appState.servos[1] - 90) / 90) * 80;
     document.getElementById("svgPanNeedle").setAttribute("transform", `rotate(${panDeg.toFixed(1)})`);
 
-    // S3/S4 Claw mirror spread (60..150)
-    const spread = Math.max(3, ((150 - appState.servos[2]) / 90) * 18 + 3);
+    const spread = Math.max(3, ((150 - appState.servos[2]) / 90) * 17 + 3);
     document.getElementById("svgJawTop").setAttribute("y2", String(-spread));
     document.getElementById("svgJawBot").setAttribute("y2", String(spread));
 
-    // S5 Probe (0..135 -> lowered touches soil at ~20°..35°)
     const probeRot = -45 + ((135 - appState.servos[4]) / 135) * 52;
-    document.getElementById("svgProbeGroup").setAttribute("transform", `translate(95, 145) rotate(${probeRot.toFixed(1)})`);
+    document.getElementById("svgProbeGroup").setAttribute("transform", `translate(95, 144) rotate(${probeRot.toFixed(1)})`);
 
-    // SVG Laser
     const showLaser =
       appState.laserMode === "on" ||
       (appState.laserMode === "blink" && laserBlinkTick);
@@ -271,7 +269,7 @@
 
     if (diagnosis) {
       const banner = document.getElementById("diagBanner");
-      banner.className = `diag-banner ${diagnosis.color || "amber"}`;
+      banner.className = `diag-banner ${diagnosis.color || "green"}`;
       document.getElementById("diagBadge").textContent = diagnosis.badge;
       document.getElementById("diagText").textContent = diagnosis.prescription;
     }
@@ -290,7 +288,7 @@
     `;
     list.prepend(div);
     while (list.children.length > 40) list.removeChild(list.lastChild);
-    document.getElementById("feedCount").textContent = `${list.children.length} eventos`;
+    document.getElementById("feedCount").textContent = `${list.children.length} registros`;
   }
 
   async function loadMissionsList() {
@@ -302,7 +300,7 @@
       (data.missions || []).forEach((m) => {
         const opt = document.createElement("option");
         opt.value = m.id;
-        opt.textContent = `${m.name} (${m.samples_count} muestras, ${m.harvests_count}🌱)`;
+        opt.textContent = `${m.name} (${m.samples_count} muestras / ${m.harvests_count} cosechas)`;
         if (m.id === appState.missionId) opt.selected = true;
         sel.appendChild(opt);
       });
@@ -336,8 +334,8 @@
     const txt = document.getElementById("connText");
 
     ws.onopen = () => {
-      pill.className = "pill online";
-      txt.textContent = "Edge Conectado · En Vivo";
+      pill.className = "status-tag online";
+      txt.textContent = "En línea";
     };
 
     ws.onmessage = (ev) => {
@@ -353,11 +351,11 @@
         trail = [{ x_cm: 0, y_cm: 0 }];
         samples = [];
         harvests = [];
-        pushFeedItem("Nueva misión iniciada", appState.missionId, `Cultivo: ${appState.cropProfile} (${appState.cropStage})`);
+        pushFeedItem("Nueva parcela iniciada", appState.missionId, `Cultivo: ${appState.cropProfile} (${appState.cropStage})`);
         updateUI(msg.diagnosis);
         loadMissionsList();
       } else if (msg.type === "TELEMETRY") {
-        if (replayTimer) return; // Don't overwrite active replay
+        if (replayTimer) return;
         appState = msg.state;
         const last = trail[trail.length - 1];
         if (!last || Math.hypot(appState.pose.x_cm - last.x_cm, appState.pose.y_cm - last.y_cm) >= 1.5) {
@@ -366,18 +364,18 @@
         if (msg.sample) {
           samples.push(msg.sample);
           pushFeedItem(
-            `📍 Muestra Edáfica (${msg.sample.moisture_pct}%)`,
+            `Muestra edáfica: ${msg.sample.moisture_pct}%`,
             msg.sample.diagnosis_status,
-            `Pos (${msg.sample.x_cm}, ${msg.sample.y_cm}) cm — ${msg.sample.prescription}`
+            `Coord (${msg.sample.x_cm}, ${msg.sample.y_cm}) cm — ${msg.sample.prescription}`
           );
           loadMissionsList();
         }
         if (msg.harvest) {
           harvests.push(msg.harvest);
           pushFeedItem(
-            `🌱 Cultivo Recolectado #${harvests.length}`,
-            msg.harvest.laser_aligned ? "Láser OK" : "Manual",
-            `Pos (${msg.harvest.x_cm}, ${msg.harvest.y_cm}) cm · Humedad zona: ${msg.harvest.moisture_pct}%`
+            `Recolección registrada #${harvests.length}`,
+            msg.harvest.laser_aligned ? "Alineación láser" : "Manual",
+            `Coord (${msg.harvest.x_cm}, ${msg.harvest.y_cm}) cm · Humedad del punto: ${msg.harvest.moisture_pct}%`
           );
           loadMissionsList();
         }
@@ -386,19 +384,17 @@
     };
 
     ws.onclose = () => {
-      pill.className = "pill offline";
-      txt.textContent = "Reconectando Edge...";
+      pill.className = "status-tag offline";
+      txt.textContent = "Reconectando...";
       setTimeout(connectWebSocket, 2000);
     };
   }
 
-  // Blink timer for laser animation
   setInterval(() => {
     laserBlinkTick = !laserBlinkTick;
     if (appState.laserMode === "blink") updateUI();
   }, 260);
 
-  // Crop / Stage change handlers
   async function updateCropConfig() {
     const cropProfile = document.getElementById("selCrop").value;
     const cropStage = document.getElementById("selStage").value;
@@ -411,13 +407,12 @@
   document.getElementById("selCrop").addEventListener("change", updateCropConfig);
   document.getElementById("selStage").addEventListener("change", updateCropConfig);
 
-  // New Mission
   document.getElementById("btnNewMission").addEventListener("click", async () => {
     if (replayTimer) {
       clearInterval(replayTimer);
       replayTimer = null;
     }
-    const name = prompt("Nombre de la nueva misión agrícola:", `Surco AQP ${new Date().toLocaleTimeString()}`);
+    const name = prompt("Identificador de la parcela / recorrido:", `Surco AQP ${new Date().toLocaleTimeString()}`);
     if (name === null) return;
     await fetch("/api/missions/new", {
       method: "POST",
@@ -430,19 +425,17 @@
     });
   });
 
-  // CSV Export
   document.getElementById("btnExportCsv").addEventListener("click", () => {
     const id = document.getElementById("selMission").value || appState.missionId;
     if (!id) return;
     window.open(`/api/missions/${encodeURIComponent(id)}/export.csv`, "_blank");
   });
 
-  // Mission Replay from Cloudflare D1
   document.getElementById("btnReplay").addEventListener("click", async () => {
     if (replayTimer) {
       clearInterval(replayTimer);
       replayTimer = null;
-      document.getElementById("btnReplay").textContent = "▶ Replay";
+      document.getElementById("btnReplay").textContent = "Reproducir";
       await loadInitialSnapshot();
       return;
     }
@@ -453,7 +446,7 @@
     const pts = data.trail || [];
     if (pts.length === 0) return;
 
-    document.getElementById("btnReplay").textContent = "⏹ Detener";
+    document.getElementById("btnReplay").textContent = "Detener";
     trail = [];
     samples = data.samples || [];
     harvests = data.harvests || [];
@@ -463,7 +456,7 @@
       if (idx >= pts.length) {
         clearInterval(replayTimer);
         replayTimer = null;
-        document.getElementById("btnReplay").textContent = "▶ Replay";
+        document.getElementById("btnReplay").textContent = "Reproducir";
         return;
       }
       const p = pts[idx++];
@@ -482,24 +475,22 @@
     }, 120);
   });
 
-  // QR Modal
   document.getElementById("btnQr").addEventListener("click", () => {
     const url = window.location.origin;
     document.getElementById("qrUrlText").textContent = url;
     document.getElementById("qrImg").src =
-      `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`;
+      `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(url)}`;
     document.getElementById("qrModal").classList.add("open");
   });
   document.getElementById("btnCloseQr").addEventListener("click", () => {
     document.getElementById("qrModal").classList.remove("open");
   });
 
-  // Built-in Demo Mission Simulator (tests Cloudflare Durable Object + D1 end-to-end)
   document.getElementById("btnDemoSim").addEventListener("click", async () => {
     if (demoRunning) return;
     demoRunning = true;
     const btn = document.getElementById("btnDemoSim");
-    btn.textContent = "⏳ Simulando...";
+    btn.textContent = "Ejecutando...";
 
     const steps = [
       { x_cm: 0, y_cm: 20, theta_deg: 90, distance_cm: 20, motion: "forward", laser_mode: "off", servos: [95, 90, 90, 90, 110], moisture_pct: 24, moisture_raw: 3450, event: "STATE" },
@@ -518,7 +509,7 @@
       await new Promise((r) => setTimeout(r, 650));
     }
 
-    btn.textContent = "🧪 Simular Demo";
+    btn.textContent = "Prueba de ruta";
     demoRunning = false;
   });
 
