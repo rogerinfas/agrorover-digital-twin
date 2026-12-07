@@ -27,10 +27,10 @@ Este documento detalla todos los módulos electrónicos, actuadores, sensores, e
 
 | Componente | Modelo / Especificación | Cantidad | Rango Operativo | Función en el Rover |
 | :--- | :--- | :---: | :---: | :--- |
-| **Servomotor de alto torque** | **TowerPro MG995** (engranajes metálicos, ~9–11 kg·cm a 6 V, 180°) | 1 | `75° – 180°` | **Elevación principal (Arriba / Abajo)** del brazo recolector, soportando el peso del conjunto articulado y del cultivo recolectado. |
+| **Servomotor de alto torque** | **TowerPro MG995** (engranajes metálicos, ~9–11 kg·cm a 6 V, 180°) | 1 | `80° – 180°` | **Elevación principal (Arriba / Abajo)** del brazo recolector, soportando el peso del conjunto articulado y del cultivo recolectado. |
 | **Micro servomotor lateral** | **SG90** (9 g, ~1.8 kg·cm, 180°) | 1 | `0° – 180°` | **Articulación horizontal (Izquierda / Derecha)** para orientar lateralmente el cabezal del brazo hacia el cultivo. |
-| **Micro servomotores de efector final** | **SG90** (par sincronizado en espejo por software: `α` y `180° - α`) | 2 | `60° – 150°` / `120° – 30°` | **Garra recolectora de doble mordaza** con cierre simétrico y rampa suave controlada para sujetar cultivos sin dañarlos ni forzar topes mecánicos. |
-| **Micro servomotor de muestreo** | **SG90** (9 g, 180°) | 1 | `0° – 135°` | **Brazo elevador de sonda edáfica**: desciende el sensor hacia el sustrato únicamente en los puntos de muestreo y lo repliega durante el desplazamiento. |
+| **Micro servomotores de efector final** | **SG90** (par sincronizado en espejo por software: `α` y `180° - α`) | 2 | `0° – 90°` / `180° – 90°` | **Garra recolectora de doble mordaza** con cierre simétrico y rampa suave controlada para sujetar cultivos sin dañarlos ni forzar topes mecánicos. |
+| **Micro servomotor de muestreo** | **SG90** (9 g, 180°) | 1 | `0° – 105°` | **Brazo elevador de sonda edáfica**: desciende el sensor hacia el sustrato únicamente en los puntos de muestreo y lo repliega durante el desplazamiento. |
 
 ---
 

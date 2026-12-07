@@ -11,11 +11,11 @@
  *     - NUNCA conectar VIN (5V L298N) al mismo tiempo que USB-C a la PC.
  *
  *  2. SERVOMOTORES (5 activos en fuente externa 4xAA riel rojo derecho):
- *     - Servo 1 · Elevación MG995 (Arriba/Abajo) -> D23 | Rango: 75° a 180°
+ *     - Servo 1 · Elevación MG995 (Arriba/Abajo) -> D23 | Rango: 80° a 180°
  *     - Servo 2 · Articulación Lateral (Izq/Der) -> D22 | Rango: 0° a 180°
- *     - Servo 3 · Garra Izquierda (SG90)         -> D25 | Rango: 60° a 150°
- *     - Servo 4 · Garra Derecha Espejo (SG90)    -> D26 | Rango: 120° a 30° (180°-α)
- *     - Servo 5 · Brazo Sonda Humedad (SG90)     -> D13 | Rango: 0° a 135°
+ *     - Servo 3 · Garra Izquierda (SG90)         -> D25 | Rango: 0° a 90°
+ *     - Servo 4 · Garra Derecha Espejo (SG90)    -> D26 | Rango: 180° a 90° (180°-α)
+ *     - Servo 5 · Brazo Sonda Humedad (SG90)     -> D13 | Rango: 0° a 105°
  *
  *  3. SENSOR DE HUMEDAD DE SUELO (YL-69 / FC-28):
  *     - VCC -> 3V3 (NUNCA 5V) | GND -> Riel azul (-) | AO -> VP (GPIO36, ADC1)
@@ -54,8 +54,8 @@ const bool INVERT_RIGHT = true;
 const int NUM_SERVOS = 5;
 const int SERVO_PINS[NUM_SERVOS] = {  23,  22,  25,  26,  13 };
 const int SERVO_CH[NUM_SERVOS]   = {   0,   1,   2,   3,   4 };
-const int SERVO_MIN[NUM_SERVOS]  = {  75,   0,  60,  30,   0 };
-const int SERVO_MAX[NUM_SERVOS]  = { 180, 180, 150, 120, 135 };
+const int SERVO_MIN[NUM_SERVOS]  = {  80,   0,   0,  90,   0 };
+const int SERVO_MAX[NUM_SERVOS]  = { 180, 180,  90, 180, 105 };
 const int SERVO_INIT[NUM_SERVOS] = {  90,  90,  90,  90,  90 };
 
 const int SERVO_FREQ = 50;
@@ -638,10 +638,10 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
     });
 
     const servos = [
-      { id: 1, claw: false, name: 'Servo 1 · MG995 (Arriba/Abajo)', pin: 'D23', min: 75, max: 180, init: 90, presets: [75, 90, 120, 150, 180] },
+      { id: 1, claw: false, name: 'Servo 1 · MG995 (Arriba/Abajo)', pin: 'D23', min: 80, max: 180, init: 90, presets: [80, 90, 120, 150, 180] },
       { id: 2, claw: false, name: 'Servo 2 · Articulación (Izq/Der)', pin: 'D22', min: 0, max: 180, init: 90, presets: [0, 45, 90, 135, 180] },
-      { id: 3, claw: true,  name: 'Garra · Izq + Der (Espejo)', pin: 'D25+D26', min: 60, max: 150, init: 90, presets: [60, 80, 90, 120, 150] },
-      { id: 5, claw: false, name: 'Sonda Humedad (Subir/Bajar)', pin: 'D13', min: 0, max: 135, init: 90, presets: [0, 25, 70, 105, 135] }
+      { id: 3, claw: true,  name: 'Garra · Izq + Der (Espejo)', pin: 'D25+D26', min: 0, max: 90, init: 90, presets: [0, 25, 45, 70, 90] },
+      { id: 5, claw: false, name: 'Sonda Humedad (Subir/Bajar)', pin: 'D13', min: 0, max: 105, init: 90, presets: [0, 25, 55, 85, 105] }
     ];
 
     let servoInFlight = false;

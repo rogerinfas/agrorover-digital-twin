@@ -1,10 +1,10 @@
 (() => {
   const SERVO_META = [
-    { name: "S1 · Elevación MG995 (D23)", min: 75, max: 180 },
+    { name: "S1 · Elevación MG995 (D23)", min: 80, max: 180 },
     { name: "S2 · Giro Lateral (D22)", min: 0, max: 180 },
-    { name: "S3 · Garra Izq. (D25)", min: 60, max: 150 },
-    { name: "S4 · Garra Der. (D26)", min: 30, max: 120 },
-    { name: "S5 · Brazo Sonda (D13)", min: 0, max: 135 },
+    { name: "S3 · Garra Izq. (D25)", min: 0, max: 90 },
+    { name: "S4 · Garra Der. (D26)", min: 90, max: 180 },
+    { name: "S5 · Brazo Sonda (D13)", min: 0, max: 105 },
   ];
 
   let appState = {
@@ -249,17 +249,17 @@
       document.getElementById(`sBar${idx}`).style.width = `${pct}%`;
     });
 
-    const armPitch = -5 - ((appState.servos[0] - 75) / 105) * 58;
+    const armPitch = -5 - ((appState.servos[0] - 80) / 100) * 58;
     document.getElementById("svgArmGroup").setAttribute("transform", `translate(198, 136) rotate(${armPitch.toFixed(1)})`);
 
     const panDeg = ((appState.servos[1] - 90) / 90) * 80;
     document.getElementById("svgPanNeedle").setAttribute("transform", `rotate(${panDeg.toFixed(1)})`);
 
-    const spread = Math.max(3, ((150 - appState.servos[2]) / 90) * 17 + 3);
+    const spread = Math.max(3, ((90 - appState.servos[2]) / 90) * 17 + 3);
     document.getElementById("svgJawTop").setAttribute("y2", String(-spread));
     document.getElementById("svgJawBot").setAttribute("y2", String(spread));
 
-    const probeRot = -45 + ((135 - appState.servos[4]) / 135) * 52;
+    const probeRot = -45 + ((105 - appState.servos[4]) / 105) * 52;
     document.getElementById("svgProbeGroup").setAttribute("transform", `translate(95, 144) rotate(${probeRot.toFixed(1)})`);
 
     const showLaser =
@@ -493,10 +493,10 @@
     btn.textContent = "Ejecutando...";
 
     const steps = [
-      { x_cm: 0, y_cm: 20, theta_deg: 90, distance_cm: 20, motion: "forward", laser_mode: "off", servos: [95, 90, 90, 90, 110], moisture_pct: 24, moisture_raw: 3450, event: "STATE" },
+      { x_cm: 0, y_cm: 20, theta_deg: 90, distance_cm: 20, motion: "forward", laser_mode: "off", servos: [95, 90, 90, 90, 105], moisture_pct: 24, moisture_raw: 3450, event: "STATE" },
       { x_cm: 0, y_cm: 42, theta_deg: 90, distance_cm: 42, motion: "stop", laser_mode: "blink", servos: [100, 90, 90, 90, 25], moisture_pct: 26, moisture_raw: 3390, event: "SOIL_SAMPLE" },
-      { x_cm: 0, y_cm: 42, theta_deg: 90, distance_cm: 42, motion: "stop", laser_mode: "on", servos: [125, 85, 130, 50, 110], moisture_pct: 26, moisture_raw: 3390, event: "CROP_HARVESTED" },
-      { x_cm: 22, y_cm: 58, theta_deg: 35, distance_cm: 70, motion: "right", laser_mode: "off", servos: [90, 110, 90, 90, 110], moisture_pct: 74, moisture_raw: 2100, event: "STATE" },
+      { x_cm: 0, y_cm: 42, theta_deg: 90, distance_cm: 42, motion: "stop", laser_mode: "on", servos: [125, 85, 35, 145, 105], moisture_pct: 26, moisture_raw: 3390, event: "CROP_HARVESTED" },
+      { x_cm: 22, y_cm: 58, theta_deg: 35, distance_cm: 70, motion: "right", laser_mode: "off", servos: [90, 110, 90, 90, 105], moisture_pct: 74, moisture_raw: 2100, event: "STATE" },
       { x_cm: 48, y_cm: 74, theta_deg: 35, distance_cm: 100, motion: "stop", laser_mode: "blink", servos: [90, 110, 90, 90, 20], moisture_pct: 78, moisture_raw: 1980, event: "SOIL_SAMPLE" },
     ];
 
