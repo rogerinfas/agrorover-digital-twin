@@ -21,9 +21,9 @@ constexpr bool INVERT_RIGHT = true;
 constexpr int NUM_SERVOS = 5;
 constexpr int SERVO_PINS[NUM_SERVOS] = {  23,  22,  25,  26,  13 };
 constexpr int SERVO_CH[NUM_SERVOS]   = {   0,   1,   2,   3,   4 };
-constexpr int SERVO_MIN[NUM_SERVOS]  = {  80,   0,   0,  90,   0 };
-constexpr int SERVO_MAX[NUM_SERVOS]  = { 150, 180,  90, 180, 105 };
-constexpr int SERVO_INIT[NUM_SERVOS] = {  90,  90,  90,  90,  90 };
+constexpr int SERVO_MIN[NUM_SERVOS]  = {  80,   0,  45,  95,   0 };
+constexpr int SERVO_MAX[NUM_SERVOS]  = { 150, 180,  85, 135, 105 };
+constexpr int SERVO_INIT[NUM_SERVOS] = {  90,  90,  85,  95,  90 };
 
 constexpr int SERVO_STEP_DEG[NUM_SERVOS]          = {  1,  2,  2,  2,  2 };
 constexpr unsigned long SERVO_STEP_MS[NUM_SERVOS] = { 15, 12, 12, 12, 12 };

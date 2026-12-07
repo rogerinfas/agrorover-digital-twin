@@ -36,7 +36,7 @@ function defaultHubState(): HubState {
     pose: { x_cm: 0, y_cm: 0, theta_deg: 90, distance_cm: 0 },
     motion: "stop",
     laserMode: "off",
-    servos: [90, 90, 90, 90, 90],
+    servos: [90, 90, 85, 95, 90],
     moisture: { raw: 4095, pct: 0 },
     rssi: 0,
     resetRequested: false,

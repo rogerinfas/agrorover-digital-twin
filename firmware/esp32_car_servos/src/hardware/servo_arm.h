@@ -15,8 +15,8 @@ public:
   const int* angles() const { return angles_; }
 
 private:
-  int angles_[Config::NUM_SERVOS]  = { 90, 90, 90, 90, 90 };
-  int targets_[Config::NUM_SERVOS] = { 90, 90, 90, 90, 90 };
+  int angles_[Config::NUM_SERVOS]  = { 90, 90, 85, 95, 90 };
+  int targets_[Config::NUM_SERVOS] = { 90, 90, 85, 95, 90 };
   unsigned long lastStep_[Config::NUM_SERVOS] = { 0, 0, 0, 0, 0 };
 
   void writeHardware(int idx, int angle);

@@ -2,8 +2,8 @@
   const SERVO_META = [
     { name: "S1 · Elevación MG995 (D23)", min: 80, max: 150 },
     { name: "S2 · Giro Lateral (D22)", min: 0, max: 180 },
-    { name: "S3 · Garra Izq. (D25)", min: 0, max: 90 },
-    { name: "S4 · Garra Der. Espejo (D26)", min: 90, max: 180 },
+    { name: "S3 · Garra Izq. (D25)", min: 45, max: 85 },
+    { name: "S4 · Garra Der. Espejo (D26)", min: 95, max: 135 },
     { name: "S5 · Brazo Sonda (D13)", min: 0, max: 105 },
   ];
 
@@ -20,7 +20,7 @@
     pose: { x_cm: 0, y_cm: 0, theta_deg: 90, distance_cm: 0 },
     motion: "stop",
     laserMode: "off",
-    servos: [90, 90, 90, 90, 90],
+    servos: [90, 90, 85, 95, 90],
     moisture: { raw: 4095, pct: 0 },
   };
 
@@ -202,7 +202,7 @@
     const panDeg = ((appState.servos[1] - 90) / 90) * 80;
     document.getElementById("svgPanNeedle").setAttribute("transform", `rotate(${panDeg.toFixed(1)})`);
 
-    const spread = Math.max(3, ((90 - appState.servos[2]) / 90) * 17 + 3);
+    const spread = Math.max(3, ((85 - appState.servos[2]) / 40) * 17 + 3);
     document.getElementById("svgJawTop").setAttribute("y2", String(-spread));
     document.getElementById("svgJawBot").setAttribute("y2", String(spread));
 

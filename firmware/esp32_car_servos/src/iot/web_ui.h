@@ -164,7 +164,7 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
     const servos = [
       { id: 1, claw: false, name: 'Servo 1 - MG995 (Arriba/Abajo)', pin: 'D23', min: 80, max: 150, init: 90, presets: [80, 95, 115, 135, 150] },
       { id: 2, claw: false, name: 'Servo 2 - Articulacion (Izq/Der)', pin: 'D22', min: 0, max: 180, init: 90, presets: [0, 45, 90, 135, 180] },
-      { id: 3, claw: true,  name: 'Garra - Izq + Der (Espejo)', pin: 'D25+D26', min: 0, max: 90, init: 90, presets: [0, 25, 45, 70, 90] },
+      { id: 3, claw: true,  name: 'Garra - Izq + Der (Espejo)', pin: 'D25+D26', min: 45, max: 85, init: 85, presets: [45, 55, 65, 75, 85] },
       { id: 5, claw: false, name: 'Sonda Humedad (Subir/Bajar)', pin: 'D13', min: 0, max: 105, init: 90, presets: [0, 25, 55, 85, 105] }
     ];
 
@@ -188,7 +188,7 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
       const div = document.createElement('div');
       div.className = 'servo-item';
       const presetBtns = s.presets.map(p => `<button onclick="setServo(${s.id}, ${p})">${p}&deg;</button>`).join('');
-      const subText = s.claw ? `<div id="sub${s.id}" style="font-size:0.73rem;color:#546b5d;margin:-3px 0 5px;">Izq (D25): 90&deg; | Der (D26): 90&deg;</div>` : '';
+      const subText = s.claw ? `<div id="sub${s.id}" style="font-size:0.73rem;color:#546b5d;margin:-3px 0 5px;">Izq (D25): 85&deg; | Der (D26): 95&deg;</div>` : '';
       div.innerHTML = `
         <div class="servo-head">
           <div><span class="servo-name">${s.name}</span> <span class="servo-pin">${s.pin}</span></div>
@@ -274,7 +274,7 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
         kbdBadge.textContent = k.toUpperCase() + ' - ' + m.label + ' (' + ang + '\u00B0)';
         return;
       }
-      if (k === 'c' && !e.repeat) { servos.forEach(s => setServo(s.id, 90)); kbdBadge.textContent = 'C - Centrar 90\u00B0'; return; }
+      if (k === 'c' && !e.repeat) { servos.forEach(s => setServo(s.id, s.init)); kbdBadge.textContent = 'C - Posicion inicial'; return; }
       if (k === 'x' && !e.repeat) {
         const nextMode = currentLaserMode === 'off' ? 'on' : (currentLaserMode === 'on' ? 'blink' : 'off');
         setLaser(nextMode); kbdBadge.textContent = 'X - Laser ' + nextMode;
