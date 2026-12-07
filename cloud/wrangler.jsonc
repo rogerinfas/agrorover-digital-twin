@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "agrorover-digital-twin",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-02-14",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ROVER_HUB",
+        "class_name": "AgroRoverHub"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["AgroRoverHub"]
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "agrorover-db",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "agrorover.webcoresys.com",
+      "custom_domain": true
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroRover Digital Twin — Edge IoT Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- CABECERA Y CONTROLES DE MISIÓN -->
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand-title">
+          <h1>AgroRover Digital Twin &mdash; Edge IoT</h1>
+          <div class="brand-sub">
+            Universidad La Salle &bull; Ingenier&iacute;a de Software &bull; Roger E. Infa Sanchez &amp; Rodrigo Ojeda Arce
+          </div>
+        </div>
+        <div class="badges-row">
+          <span id="connPill" class="pill offline"><span class="dot"></span><span id="connText">Conectando Edge...</span></span>
+          <span class="pill">Espectadores: <strong id="viewersCount">1</strong></span>
+          <button id="btnQr" type="button" aria-label="Mostrar código QR">📱 QR Sala</button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="control-group">
+          <label for="selCrop" style="font-size:0.78rem;color:#8b9bb4;">Cultivo FAO/INIA:</label>
+          <select id="selCrop">
+            <option value="cebolla">🧅 Cebolla Roja Arequipeña</option>
+            <option value="fresa">🍓 Fresa (Fragaria × ananassa)</option>
+            <option value="ajo">🧄 Ajo (Allium sativum)</option>
+          </select>
+          <select id="selStage">
+            <option value="cosecha">Etapa: Pre-Cosecha / Cosecha</option>
+            <option value="desarrollo">Etapa: Desarrollo / Bulbeo</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <select id="selMission" aria-label="Seleccionar misión guardada"></select>
+          <button id="btnReplay" type="button">▶ Replay</button>
+          <button id="btnNewMission" type="button" class="btn-primary">+ Nueva Misión</button>
+          <button id="btnExportCsv" type="button">📥 CSV</button>
+          <button id="btnDemoSim" type="button" class="btn-demo">🧪 Simular Demo</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MÉTRICAS EN TIEMPO REAL -->
+    <section class="kpi-grid" aria-label="Indicadores en vivo">
+      <div class="kpi-card">
+        <div class="kpi-label">Humedad Edáfica</div>
+        <div class="kpi-value" id="kpiMoist">0%</div>
+        <div class="kpi-meta" id="kpiAdc">ADC VP: 4095</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Posición (X, Y)</div>
+        <div class="kpi-value" id="kpiPose">(0, 0) cm</div>
+        <div class="kpi-meta" id="kpiHeading">Rumbo θ: 90°</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Distancia Recorrida</div>
+        <div class="kpi-value" id="kpiDist">0.0 cm</div>
+        <div class="kpi-meta" id="kpiMotion">Tracción: STOP</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Láser Puntería (D33)</div>
+        <div class="kpi-value" id="kpiLaser">APAGADO</div>
+        <div class="kpi-meta">Alineación frontal</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Muestras de Suelo</div>
+        <div class="kpi-value" id="kpiSamples">0</div>
+        <div class="kpi-meta">Sonda YL-69 (D13)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Cultivos Cosechados</div>
+        <div class="kpi-value" id="kpiHarvests">0</div>
+        <div class="kpi-meta">Garra espejo D25/D26</div>
+      </div>
+    </section>
+
+    <!-- PANEL PRINCIPAL: MAPA ESPACIAL 2D + GEMELO CINEMÁTICO -->
+    <main class="main-grid">
+      <!-- COLUMNA IZQUIERDA: MAPA 2D + PRESCRIPCIÓN FAO/INIA -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Mapa Espacial 2D de Trayectoria, Puntería Láser y Humedad Edáfica</h2>
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Ruta 4WD</span>
+            <span class="legend-item"><span class="swatch" style="background:#ef4444"></span>Seco / Alerta</span>
+            <span class="legend-item"><span class="swatch" style="background:#22c55e"></span>Óptimo / Apto</span>
+            <span class="legend-item"><span class="swatch" style="background:#3b82f6"></span>Saturado</span>
+            <span class="legend-item">🌱 Cosecha</span>
+          </div>
+        </div>
+
+        <div class="map-wrap">
+          <canvas id="mapCanvas"></canvas>
+        </div>
+
+        <div id="diagBanner" class="diag-banner amber">
+          <div class="diag-head">
+            <span id="diagTitle">Diagnóstico Agronómico FAO-56 / INIA</span>
+            <span id="diagBadge">Esperando muestra...</span>
+          </div>
+          <div class="diag-body" id="diagText">
+            Desplaza el rover y ejecuta el muestreo de sonda (Tecla M) para evaluar la Capacidad de Campo en la coordenada actual.
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMNA DERECHA: GEMELO CINEMÁTICO 5 SERVOS + BITÁCORA -->
+      <div style="display:flex;flex-direction:column;gap:0.9rem;min-width:0;">
+        <section class="card">
+          <div class="card-header">
+            <h2>Gemelo Cinemático en Vivo (5 Servomotores + Láser)</h2>
+            <span style="font-size:0.75rem;color:#8b9bb4;" id="missionBadge">Misión activa</span>
+          </div>
+
+          <div class="twin-wrap">
+            <div class="svg-box">
+              <svg viewBox="0 0 340 230" aria-label="Gemelo digital articulado del rover">
+                <!-- Suelo -->
+                <rect x="0" y="192" width="340" height="38" fill="#172014" />
+                <line x1="0" y1="192" x2="340" y2="192" stroke="#3f6212" stroke-width="2" />
+
+                <!-- Chasis 4WD -->
+                <rect x="85" y="138" width="145" height="30" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+                <circle cx="112" cy="174" r="18" fill="#0f172a" stroke="#eab308" stroke-width="3" />
+                <circle cx="202" cy="174" r="18" fill="#0f172a" stroke="#eab308" stroke-width="3" />
+
+                <!-- Haz Láser Frontal KY-008 (D33) -->
+                <line id="svgLaserBeam" x1="230" y1="146" x2="336" y2="146" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6 4" opacity="0" />
+                <circle cx="230" cy="146" r="3.5" fill="#ef4444" />
+
+                <!-- Sonda de Humedad Trasera/Lateral (Servo 5 D13) -->
+                <g id="svgProbeGroup" transform="translate(95, 145) rotate(-35)">
+                  <line x1="0" y1="0" x2="-46" y2="30" stroke="#60a5fa" stroke-width="4" stroke-linecap="round" />
+                  <line x1="-46" y1="30" x2="-56" y2="42" stroke="#fbbf24" stroke-width="2.5" />
+                  <line x1="-42" y1="33" x2="-52" y2="45" stroke="#fbbf24" stroke-width="2.5" />
+                </g>
+
+                <!-- Brazo Principal MG995 Arriba/Abajo (Servo 1 D23) + Garra -->
+                <g id="svgArmGroup" transform="translate(198, 138) rotate(-25)">
+                  <line x1="0" y1="0" x2="68" y2="-20" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" />
+                  <circle cx="0" cy="0" r="6" fill="#f59e0b" />
+                  <!-- Mordazas en espejo -->
+                  <g transform="translate(68, -20)">
+                    <line id="svgJawTop" x1="0" y1="0" x2="22" y2="-11" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round" />
+                    <line id="svgJawBot" x1="0" y1="0" x2="22" y2="11" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round" />
+                  </g>
+                </g>
+
+                <!-- Indicador superior de giro lateral (Servo 2 D22) -->
+                <g transform="translate(46, 46)">
+                  <circle cx="0" cy="0" r="28" fill="#0f172a" stroke="#334155" stroke-width="2" />
+                  <text x="0" y="-33" text-anchor="middle" fill="#8b9bb4" font-size="9">Giro D22</text>
+                  <line id="svgPanNeedle" x1="0" y1="0" x2="0" y2="-22" stroke="#facc15" stroke-width="3" stroke-linecap="round" />
+                  <circle cx="0" cy="0" r="3.5" fill="#facc15" />
+                </g>
+              </svg>
+            </div>
+
+            <div class="servo-telemetry" id="servoBars"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Bitácora Cloud en Tiempo Real (Cloudflare D1)</h2>
+            <span style="font-size:0.75rem;color:#8b9bb4;" id="feedCount">0 eventos</span>
+          </div>
+          <div class="feed-list" id="feedList">
+            <div class="feed-item">
+              <div class="feed-top"><span>Sistema inicializado</span><span>Edge Ready</span></div>
+              <div class="feed-sub">Esperando telemetría del ESP32 o simulación de prueba.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL QR PARA LA SALA / DOCENTE -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal-box">
+      <h3 style="margin:0;font-size:1.05rem;">Modo Espectador en Vivo</h3>
+      <div style="font-size:0.8rem;color:#8b9bb4;">Escanea para seguir el Gemelo Digital y las muestras del rover en tu celular:</div>
+      <div class="qr-frame">
+        <img id="qrImg" alt="Código QR hacia AgroRover Digital Twin" />
+      </div>
+      <div id="qrUrlText" style="font-family:monospace;font-size:0.8rem;color:#38bdf8;word-break:break-all;"></div>
+      <button id="btnCloseQr" type="button" class="btn-primary">Cerrar</button>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
