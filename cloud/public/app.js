@@ -1,6 +1,6 @@
 (() => {
   const SERVO_META = [
-    { name: "S1 · Elevación MG995 (D23)", min: 80, max: 180 },
+    { name: "S1 · Elevación MG995 (D23)", min: 80, max: 150 },
     { name: "S2 · Giro Lateral (D22)", min: 0, max: 180 },
     { name: "S3 · Garra Izq. (D25)", min: 0, max: 90 },
     { name: "S4 · Garra Der. (D26)", min: 90, max: 180 },
@@ -249,7 +249,7 @@
       document.getElementById(`sBar${idx}`).style.width = `${pct}%`;
     });
 
-    const armPitch = -5 - ((appState.servos[0] - 80) / 100) * 58;
+    const armPitch = -5 - ((appState.servos[0] - 80) / 70) * 58;
     document.getElementById("svgArmGroup").setAttribute("transform", `translate(198, 136) rotate(${armPitch.toFixed(1)})`);
 
     const panDeg = ((appState.servos[1] - 90) / 90) * 80;
